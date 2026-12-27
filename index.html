@@ -1,41 +1,87 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>起床ロックの番号</title>
+<title>起床ロック</title>
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="起床ロック">
 <meta name="theme-color" id="tc" content="#b9a7ff">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="manifest" href="app.webmanifest">
 <style>
-:root{color-scheme:light;--bg:#b9a7ff;--r:0deg}
+:root{color-scheme:light;--bg:#b9a7ff;--r:0deg;--ink:#2b0f4a;--round:ui-rounded,"Arial Rounded MT Bold","Hiragino Maru Gothic ProN",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
-body{margin:0;min-height:100svh;display:grid;grid-template-rows:1fr auto;position:relative;overflow-x:clip;background:var(--bg);color:#2b0f4a;font:700 16px/1.6 ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;-webkit-user-select:none;user-select:none;transition:background .25s}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:1fr auto;position:relative;overflow-x:clip;background:var(--bg);color:var(--ink);font:700 16px/1.6 ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;-webkit-user-select:none;user-select:none;transition:background .25s}
 #rays{position:fixed;inset:0;overflow:clip}
-#rays::before{content:"";position:absolute;left:50%;top:34%;width:300vmax;height:300vmax;margin:-150vmax;background:repeating-conic-gradient(#ffffff4d 0 10deg,#0000 0 20deg);transform:rotate(var(--r));transition:transform .3s ease-out}
+#rays::before{content:"";position:absolute;left:50%;top:36%;width:300vmax;height:300vmax;margin:-150vmax;background:repeating-conic-gradient(#ffffff4d 0 10deg,#0000 0 20deg);transform:rotate(var(--r));transition:transform .3s ease-out}
+#rays.k1::before{background:radial-gradient(#ffffff70 20px,#0000 21px) 0 0/96px 96px}
+#rays.k2::before{background:repeating-linear-gradient(90deg,#ffffff4d 0 34px,#0000 0 68px)}
+#rays.k3::before{background:repeating-radial-gradient(#ffffff4d 0 34px,#0000 0 68px)}
+body.rare #rays#rays::before{background:repeating-conic-gradient(#ff8fc8 0 10deg,#ffd93b 0 20deg,#6ff0b0 0 30deg,#5fd3ff 0 40deg,#b9a7ff 0 50deg,#fff 0 60deg);animation:spin 5s linear infinite}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-main{position:relative;display:grid;align-content:center;justify-items:center;gap:8px;padding:16px 20px 8px;text-align:center}
-h1{margin:0;font-size:30px;line-height:1.2;font-weight:900}
-p{margin:0;max-width:22em;min-height:4.8em}
-#pet{width:min(66vw,30svh);animation:nap 3s ease-in-out infinite}
+main{position:relative;display:grid;align-content:center;justify-items:center;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 20px 6px;text-align:center}
+h1{margin:0;text-wrap:balance;font-size:30px;line-height:1.2;font-weight:900}
+p{margin:0;max-width:21em;min-height:3.2em}
+#pet{width:min(64vw,29svh);animation:nap 3s ease-in-out infinite}
 #pet svg{display:block;width:100%;overflow:visible}
 .z{animation:zz 3s ease-in-out infinite}
 body.go #pet{animation:none}
+body.done #pet{width:min(52vw,22svh)}
+body.done h1{font-size:24px}
+body.after #pet{width:min(46vw,19svh)}
+body.after #m,body.setup #m{padding:14px 18px;border-radius:28px;background:#fff;max-width:420px;text-align:left}
+body.setup #m ol{margin:0;padding-left:1.4em;display:grid;gap:8px}body.setup #m small{display:block;margin:0}
+body.setup #pet{width:min(40vw,17svh)}
+[hidden]{display:none!important}
+body.after #m b{display:block;font-size:20px;line-height:1.55}
+body.after #m small{display:block;margin-top:6px;font-size:13px}
 @keyframes nap{50%{transform:scale(1.04,.97)}}
 @keyframes zz{50%{transform:translate(8px,-10px)}}
-output{padding:4px 26px;border-radius:40px;font:900 clamp(60px,min(24vw,14svh),112px)/1.05 ui-rounded,"Arial Rounded MT Bold","Hiragino Maru Gothic ProN",sans-serif;font-variant-numeric:tabular-nums}
+@keyframes spin{to{transform:rotate(360deg)}}
+output,#t{padding:2px 26px;border-radius:40px;font:900 clamp(56px,min(22vw,12svh),104px)/1.1 var(--round);font-variant-numeric:tabular-nums}
 body.done output{background:#fff}
-#stars{display:flex;gap:8px}
-#stars i{width:26px;height:26px;background:#ffffff8c;clip-path:polygon(50% 0,64% 33%,100% 36%,73% 60%,82% 96%,50% 76%,18% 96%,27% 60%,0 36%,36% 33%)}
-#stars i.on{background:#2b0f4a}
-footer{position:relative;padding:8px 20px 22px;display:grid;justify-items:center}
-button{width:min(100%,420px);min-height:76px;border:0;border-radius:38px;background:#2b0f4a;color:#fff;font-family:inherit;font-size:24px;font-weight:900;touch-action:manipulation;-webkit-touch-callout:none}
-button:disabled{background:#ffffffa6;color:#2b0f4a}
-button:focus-visible{outline:4px solid #fff;outline-offset:4px}
-@media(prefers-reduced-motion:reduce){body,#rays::before{transition:none}#pet,.z{animation:none}}
+#t{-webkit-appearance:none;appearance:none;border:0;width:min(100%,300px);background:#fff;color:var(--ink);text-align:center;font-size:clamp(44px,15vw,66px);line-height:1.3}
+#t::-webkit-date-and-time-value{text-align:center}
+#combo{min-height:26px;line-height:26px;font-weight:900;font-size:18px}
+#dex{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:min(100%,420px);min-height:46px;padding:0 16px;border:0;border-radius:24px;background:#ffffffb8;color:var(--ink);font:900 16px/1 inherit;font-family:inherit}
+#dex i,#book i.bar{display:block;height:12px;border-radius:6px;background:#2b0f4a26;overflow:hidden}
+#dex i::after,#book i.bar::after{content:"";display:block;height:100%;width:var(--w,0%);border-radius:6px;background:#ff4f8b;transition:width .6s}
+footer{position:relative;padding:6px 20px calc(10px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:4px}
+button{font-family:inherit;touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:#0000;transition:transform .12s}
+button:active{transform:scale(.96)}
+button:focus-visible,#t:focus-visible{outline:4px solid #fff;outline-offset:3px}
+#b{width:min(100%,420px);min-height:72px;border:0;border-radius:36px;background:var(--ink);color:#fff;font-size:24px;font-weight:900}
+#b:disabled{background:#ffffffa6;color:var(--ink)}
+#b2{min-height:44px;padding:0 20px;border:0;background:none;color:inherit;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+#b2:empty{visibility:hidden}
+body:not(.home) #t,body.home output,body.after output,body.setup output,body.setup #dex,body.go:not(.done) #dex,body:not(.go) #combo,body.done #combo{display:none}
+body.night{color:#fff}
+body.night #rays#rays::before{background:radial-gradient(#fff 1.5px,#0000 2px) 0 0/74px 74px,radial-gradient(#ffd93b 1px,#0000 2px) 31px 43px/118px 118px;opacity:.7}
+body.night #b{background:#ffd93b;color:var(--ink)}
+#book{position:fixed;inset:0;z-index:3;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#efe8ff;color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+#book header{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 18px 12px;background:#b9a7ff}
+#book h2{margin:0;font-size:24px;line-height:1.2;font-weight:900}
+#book header button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--ink);color:#fff;font-size:16px;font-weight:900}
+#book i.bar{grid-column:1/-1;background:#ffffff8c}
+#book ol{list-style:none;margin:0 auto;padding:12px 12px calc(210px + env(safe-area-inset-bottom));max-width:560px;display:grid;gap:8px}
+#book li{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px;border-radius:24px;background:#fff}
+#book li.all{background:#ffe04a}
+#book li button{border:0;padding:6px;border-radius:18px;background:none;aspect-ratio:1;display:grid;place-items:center}
+#book li button[aria-pressed=true]{background:#d9ccff}
+#book svg{width:100%;overflow:visible;display:block}
+#book .no svg{filter:brightness(0);opacity:.16}
+#book footer small{display:block;font-size:13px}#book footer p{max-width:30em;margin:6px auto;min-height:0}
+#book footer{position:fixed;left:0;right:0;bottom:0;padding:14px 20px calc(16px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;text-align:center;display:block;min-height:76px}
+@media(max-height:600px){h1{font-size:25px}#b{min-height:58px}#pet{width:min(54vw,25svh)}main{gap:5px}}
+@media(prefers-reduced-motion:reduce){body,#rays::before{transition:none}#pet,.z,body.rare #rays#rays::before{animation:none}}
 </style></head><body>
 <div id="rays"></div><canvas id="c" aria-hidden="true"></canvas>
-<main><h1 id="h"></h1><div id="pet" aria-hidden="true"></div><output id="n">50</output><div id="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p id="m"></p></main>
-<footer><button id="b"></button></footer>
+<main><h1 id="h" aria-live="polite"></h1><div id="pet" aria-hidden="true"></div><input type="time" id="t" aria-label="起きる時刻" required><output id="n"></output><div id="combo" aria-hidden="true"></div><p id="m"></p><button id="dex"></button></main>
+<footer><button id="b"></button><button id="b2"></button></footer>
+<dialog id="book" aria-label="図鑑"><header><h2 id="bh"></h2><button id="bx">とじる</button><i class="bar" id="bb"></i></header><ol id="bl"></ol><footer id="bi"></footer></dialog>
+<script src="pets.js"></script><script src="facts.js"></script>
 <script>{
 // 計算は source/Code.mc と同じ。片方を変えたら両方を変え、phone/test.mjs を通す。
 const SECRET = 1640400876;
@@ -45,8 +91,9 @@ function forBucket(secret, bucket) {
   for (let i = 0; i < 6; i++) x = (x * 48271 + 12345 + i) % MOD;
   return x % 10000;
 }
-// 往復で1回と数える。HIT は1回と認める強さ（重力を除いた加速度、m/s2）。
-const GOAL = 50, HIT = 12, KEEP = 300000;
+// 往復で1回と数える。HIT は1回と認める強さ（重力を除いた加速度、m/s2）。25 は、1秒に3往復で片側7cmほど動かす強さ。
+// SOFT から HIT までの弱い振りは数えず、「もっと強く」と出す。
+const GOAL = 50, TRY = 5, HIT = 25, SOFT = 8, KEEP = 300000;
 let ref = null, armed = false, last = 0;
 function feel(x, y, z, t) {
   const g = Math.hypot(x, y, z), d = ref ? x * ref[0] + y * ref[1] + z * ref[2] : 0;
@@ -57,28 +104,36 @@ function feel(x, y, z, t) {
   armed = false; last = t;
   return true;
 }
-const CANDY = [[185, 167, 255], [255, 143, 200], [255, 154, 107], [255, 217, 59], [111, 240, 176], [95, 211, 255]];
-// p は進み具合（0から1）。turn を足すと、同じ進み具合で別の色になる。
-const mix = (p, turn = 0) => {
-  const f = p * 5, i = Math.min(4, Math.floor(f)), a = CANDY[(i + turn) % 6], b = CANDY[(i + 1 + turn) % 6];
-  return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * (f - i))).join(" ")})`;
-};
-const face = p => {
-  const o = Math.min(1, Math.max(0, (p - .1) / .65)), w = 12 + p * 20, d = 5 + p * 38, ink = "#2b0f4a";
-  const eye = x => o < .12 ? `<path d="M${x - 15} 142q15 12 30 0" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>`
-    : `<ellipse cx="${x}" cy="142" rx="13" ry="${3 + o * 15}" fill="${ink}"/><circle cx="${x + 4}" cy="${142 - o * 7}" r="${o * 5}" fill="#fff"/>`;
-  return `<g fill="${mix(p, 2)}">${[...Array(12)].map((_, i) => `<circle cx="${150 + 98 * Math.cos(i * Math.PI / 6)}" cy="${150 + 98 * Math.sin(i * Math.PI / 6)}" r="38"/>`).join("")}</g>
-<circle cx="150" cy="150" r="98" fill="#fffbe8"/>${eye(112)}${eye(188)}
-<g fill="#ff7fb0" opacity="${.35 + p * .65}"><ellipse cx="84" cy="172" rx="17" ry="11"/><ellipse cx="216" cy="172" rx="17" ry="11"/></g>
-<path d="M${150 - w} 176Q150 ${176 + d * 1.5} ${150 + w} 176Z" fill="#ff4f8b" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>`;
-};
 const $ = i => document.getElementById(i);
+const box = localStorage;
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const any = a => a[Math.floor(Math.random() * a.length)];
+const mixUp = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
 
-// 振るたびに飛ぶ星とハートと丸
+// 図鑑。番号ごとに［会った回数、はじめて会った日］を残す。
+const read = (k, d) => { try { return JSON.parse(box[k]) ?? d; } catch { return d; } };
+let dex = read("dex", {}), full = false;
+const met = () => Object.keys(dex).length;
+const today = () => { const d = new Date(); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
+// 卵から出る一匹。まだ会っていない中から選び、100種類がそろった後は全部から選ぶ。珍しさの割合は70、25、5。
+const ODDS = [0, 70, 25, 5];
+const draw = () => {
+  const left = [...Array(TOTAL).keys()].filter(i => !dex[i]), pool = left.length ? left : [...Array(TOTAL).keys()];
+  const ranks = [1, 2, 3].filter(r => pool.some(i => petRank(i) === r));
+  let roll = Math.random() * ranks.reduce((s, r) => s + ODDS[r], 0), rank = ranks[0];
+  for (const r of ranks) { rank = r; if ((roll -= ODDS[r]) < 0) break; }
+  return any(pool.filter(i => petRank(i) === rank));
+};
+const keep = id => {
+  const isNew = !dex[id];
+  dex[id] = [(dex[id]?.[0] || 0) + 1, dex[id]?.[1] || today()]; box.dex = JSON.stringify(dex);
+  if (isNew && met() === TOTAL && !box.complete) { box.complete = today(); full = true; }
+};
+
+// 飛ぶ形
 const cv = $("c"), g = cv.getContext("2d");
-const SHAPES = [new Path2D("M0-10 3-3 10-3 4 2 6 9 0 5-6 9-4 2-10-3-3-3Z"), new Path2D("M0 9C-14-1-9-10-4-9-1-9 0-6 0-5 0-6 1-9 4-9 9-10 14-1 0 9Z"), new Path2D("M7 0A7 7 0 1 1-7 0 7 7 0 1 1 7 0Z")];
-let bits = [], running = false;
+const SHAPES = ["M0-10 3-3 10-3 4 2 6 9 0 5-6 9-4 2-10-3-3-3Z", "M0 9C-14-1-9-10-4-9-1-9 0-6 0-5 0-6 1-9 4-9 9-10 14-1 0 9Z", "M7 0A7 7 0 1 1-7 0 7 7 0 1 1 7 0Z", "M0-10 6 0 0 10-6 0Z", "M0-11C5-3 8 0 8 4A8 7 0 0 1-8 4C-8 0-5-3 0-11Z", "M2-11-7 2-1 2-3 11 7-3 1-3Z", "M-3 6A4 3 0 1 1-5 4L-5-9 7-11 7 3A4 3 0 1 1 5 1L5-6-3-5Z"].map(d => new Path2D(d));
+let bits = [], running = false, shapes = [0, 1, 2], pal = CANDY, lucky = new Set();
 const fit = () => { const d = Math.min(2, devicePixelRatio); cv.width = innerWidth * d; cv.height = innerHeight * d; };
 fit(); addEventListener("resize", fit);
 const frame = () => {
@@ -93,47 +148,141 @@ const frame = () => {
   }
   if (bits.length) requestAnimationFrame(frame); else running = false;
 };
-const burst = (n, force) => {
+const burst = (n, force, rain) => {
   if (calm) return;
   const r = $("pet").getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
   for (let i = 0; i < n && bits.length < 320; i++) {
     const a = Math.random() * 6.28, v = force * (.5 + Math.random());
-    bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, a, va: (Math.random() - .5) * .3, s: 1 + Math.random() * 1.3, life: 1, k: i % 3, c: `rgb(${CANDY[i % 6].join(" ")})` });
+    bits.push({ x: rain ? Math.random() * innerWidth : x, y: rain ? -20 - Math.random() * 260 : y, vx: rain ? 0 : Math.cos(a) * v, vy: rain ? 2 : Math.sin(a) * v - 3, a, va: (Math.random() - .5) * .3, s: 1 + Math.random() * 1.3, life: 1, k: shapes[i % 3], c: `rgb(${CANDY[i % 6].join(" ")})` });
   }
   if (!running) { running = true; requestAnimationFrame(frame); }
 };
+// p は進み具合（0から1）
+const mix = p => {
+  const f = p * 5, i = Math.min(4, Math.floor(f)), a = pal[i], b = pal[i + 1];
+  return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * (f - i))).join(" ")})`;
+};
 
-const WORDS = ["起きて、起きて", "目が開いてきた", "いい調子", "どんどん明るい", "あと少し"];
-let mode = "idle", count = 0, until = 0, seen = false, lock = null;
-const say = (h, m, b, off) => { $("h").textContent = h; $("m").textContent = m; $("b").textContent = b; $("b").disabled = off; };
+const START = ["起きて、起きて", "朝が来た", "さあ、何が出る？", "卵が待っている"];
+const MOVES = [
+  k => [{ transform: `rotate(${k * 16}deg) scale(1.14)` }, { transform: "none" }],
+  () => [{ transform: "translateY(-34px) scale(.94,1.1)" }, { transform: "none" }],
+  () => [{ transform: "scale(1.28,.76)" }, { transform: "scale(.9,1.12)" }, { transform: "none" }],
+  k => [{ transform: `translateX(${k * 42}px) rotate(${k * 9}deg)` }, { transform: "none" }],
+  k => [{ transform: "none" }, { transform: `rotate(${k * 360}deg)` }],
+];
+// 音のアラームは起きる時刻の5分後。LATE は、起きる時刻から何分まで朝の画面を出すか（時計の振動の上限と同じ60分）。
+const SOUND = 5, LATE = 60, MIN = 60000, SHORTCUT = "おやすみアラーム";
+const wake = () => Number(box.wake) || 0;
+const hm = (ms, pad) => { const d = new Date(ms), h = String(d.getHours()); return (pad ? h.padStart(2, "0") : h) + ":" + String(d.getMinutes()).padStart(2, "0"); };
+const nextAt = v => { const [h, m] = v.split(":").map(Number), d = new Date(); d.setHours(h, m, 0, 0); if (d <= Date.now()) d.setDate(d.getDate() + 1); return d.getTime(); };
+// iPhone の「ショートカット」に文字を渡して動かす。HH:MM ならアラームを作り、off なら消す。
+const run = text => { location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT)}&input=text&text=${encodeURIComponent(text)}`; };
+
+let mode = "home", count = 0, until = 0, seen = false, lock = null, egg = 0, shown = null, combo = 0, comboAt = 0, buddy = null, hitAt = 0, weakAt = 0;
+const old = [0, 0, 0], GO = "腕ごと強く振る。50回で卵がかえる。";
+const say = (h, m, b, off, b2 = "") => { $("h").textContent = h; $("m").textContent = m; $("b").textContent = b; $("b").disabled = off; $("b2").textContent = b2; };
 const paint = () => {
-  const p = count / GOAL, bg = mix(p), root = document.documentElement.style;
+  const bg = mode === "night" ? "#1d1147" : mix(count / GOAL), root = document.documentElement.style, rank = petRank(egg);
   root.setProperty("--bg", bg); root.setProperty("--r", count * 17 + "deg"); $("tc").content = bg;
-  $("pet").innerHTML = `<svg viewBox="0 0 300 300">${face(p)}${count < 6 ? `<g class="z" fill="#2b0f4a" font-weight="900" font-family="ui-rounded,Arial Rounded MT Bold,sans-serif"><text x="238" y="62" font-size="46">Z</text><text x="276" y="26" font-size="32">z</text></g>` : ""}</svg>`;
-  $("n").textContent = GOAL - count;
-  [...$("stars").children].forEach((s, i) => s.classList.toggle("on", count >= (i + 1) * 10));
+  const z = zzz(mode === "night" ? "#fff" : INK);
+  if (mode === "shake" || mode === "tap" || mode === "try") $("pet").innerHTML = eggSvg(count / GOAL * 9, count >= 40 ? rank : count >= 25 ? Math.min(2, rank) : 1, pal);
+  else if (shown !== null) $("pet").innerHTML = petSvg(shown);
+  else $("pet").innerHTML = buddy === null ? eggSvg(0, 1, pal, z) : petSvg(buddy, 0, z);
+  if (mode !== "done") $("n").textContent = mode === "night" ? hm(wake()) : (mode === "try" ? TRY : GOAL) - count;
+  $("combo").textContent = combo > 2 ? `${combo}連続` : "";
+  $("dex").innerHTML = `<span>図鑑</span><i style="--w:${met() / TOTAL * 100}%"></i><span>${met() === TOTAL ? "コンプリート" : `${met()} / ${TOTAL}`}</span>`;
 };
 const code = () => { $("n").textContent = String(forBucket(SECRET, Math.floor(Date.now() / 1000 / STEP))).padStart(4, "0"); };
-const idle = () => {
-  mode = "idle"; count = 0; ref = null; armed = false; seen = false; document.body.className = ""; paint();
-  say("ゆすって起こす", "ボタンを押し、確認が出たら「許可」を選ぶ。50回振ると、時計に入れる番号が出る。", "振り始める", false);
-  lock?.release().catch(() => {}); lock = null;
+// 画面を変えるたびに、色、背景の模様、飛ぶ形、待っている仲間をくじ引きで決める。
+const reset = (m, cls = "") => {
+  mode = m; count = combo = 0; ref = shown = null; armed = false; document.body.className = cls;
+  const t = Math.floor(Math.random() * 6), turned = CANDY.map((_, i) => CANDY[(i + t) % 6]);
+  pal = Math.random() < .5 ? turned : turned.reverse();
+  shapes = mixUp([...SHAPES.keys()]).slice(0, 3);
+  $("rays").className = "k" + Math.floor(Math.random() * 4);
+  const mine = Object.keys(dex).map(Number); buddy = mine.length ? any(mine.length > 1 ? mine.filter(i => i !== buddy) : mine) : null;
+  paint(); lock?.release().catch(() => {}); lock = null;
 };
-const add = () => {
-  count++; paint();
-  const big = count % 10 === 0;
-  burst(big ? 60 : 12, big ? 13 : 8);
-  if (!calm) {
-    $("pet").animate([{ transform: `rotate(${count % 2 ? 14 : -14}deg) scale(${big ? 1.3 : 1.12})` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,1.7,.4,1)" });
-    $("n").animate([{ transform: `scale(${big ? 1.4 : 1.18})` }, { transform: "none" }], { duration: 260, easing: "ease-out" });
-  }
-  if (count < GOAL) { if (big) $("h").textContent = WORDS[count / 10]; return; }
-  mode = "done"; until = Date.now() + KEEP; document.body.className = "go done"; code();
-  say("おはよう", "時計に入れる。上下のボタンで数字を変え、STARTで次の桁へ進む。止まったら、このiPhoneのアラームもオフにする。", "番号は5分で消える", true);
-  for (const t of [250, 600, 1000, 1500]) setTimeout(() => burst(70, 15), t);
+const morning = () => wake() && Date.now() >= wake();
+const idle = () => { reset("idle"); say("卵を起こす", "下を押し、確認が出たら「許可」を選ぶ。強く50回振ると、卵がかえって番号が出る。", "振り始める", false, morning() ? "" : "戻る"); };
+// はじめの準備。Safari では「ホーム画面に置く」だけ、アイコンから開いた後は一画面に一つずつ進む。
+const FILE = encodeURIComponent(SHORTCUT) + ".shortcut";
+const SHARE = `<svg viewBox="0 0 24 24" width="22" height="22" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="共有"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5.5v10.5h13V10H16"/></svg>`;
+const inApp = navigator.standalone || matchMedia("(display-mode:standalone)").matches;
+const goStep = n => { box.step = n; route(); };
+const STEPS = {
+  safari: ["ホーム画面に置く", `<ol><li>前に置いた「起床ロック」のアイコンがあれば消す。</li><li>Safari の共有ボタン ${SHARE} を押し、「ホーム画面に追加」を選ぶ。</li><li>できたアイコンから開く。続きはそこに出る。</li></ol>`, "", null, "アラームのショートカットを足す", () => { location.href = FILE; }],
+  1: ["音のアラームを試す", "下を押すと「ショートカット」が動き、アラームが一つ入る。<br>確認が出たら、許可を選ぶ。<br>終わったら、このアプリに戻る。", "試す", () => { box.step = 2; draw2(); run(hm(Date.now() + 23 * 60 * MIN, true)); }],
+  2: ["アラームは入った？", "iPhone の「時計」アプリを開き、アラームの中に「起床ロック」があるかを見る。", "あった", () => { goStep(3); run("off"); }, "無かった", () => goStep("fix")],
+  fix: ["ショートカットを足す", "下を押すと Safari が開く。<br>ダウンロードしたファイルを開き、「ショートカットを追加」を選ぶ。<br>終わったら、このアプリに戻る。", "Safari で開く", () => { location.href = "x-safari-" + new URL(FILE, location.href).href; }, "足した。もう一度試す", () => goStep(1)],
+  3: ["強く5回振ってみる", "下を押し、確認が出たら「許可」を選ぶ。<br>腕ごと強く振ると、数字が減る。", "振ってみる", () => start("try")],
+  4: ["時計の電源を切れなくする", "時計で UP を長押しし、Appearance、Controls の順に開く。<br>Power Off を選び、Remove を押す。", "できた", () => goStep(5), "あとでやる", () => goStep(5)],
+  5: ["寝ている間のタッチを切る", "時計で UP を長押しし、System、Sleep Mode、Touch の順に開いて切る。<br>手のひらで画面を覆っても、アプリが閉じないようにするため。", "できた", () => goStep(6), "あとでやる", () => goStep(6)],
+  6: ["通しで試す", "3分後に起きるつもりで、一度やってみる。<br>押した後、時計の「起床ロック」も同じ時刻に合わせる。<br>震えたら、このアプリで番号を出して止める。", "3分後で試す", () => { box.ready = 1; box.wake = Math.ceil(Date.now() / MIN) * MIN + 3 * MIN; night(); run(hm(wake() + SOUND * MIN, true)); }, "今夜から使う", () => { box.ready = 1; route(); }],
 };
-const tapMode = () => { mode = "tap"; document.body.className = "go"; say(WORDS[0], "動きを読めないので、振る代わりにボタンを50回押す。", "押す", false); };
-const old = [0, 0, 0];
+let step = null;
+const draw2 = () => {
+  const k = inApp ? box.step || 1 : "safari"; step = STEPS[k] || STEPS[1];
+  reset("setup", "setup"); say(step[0], "", step[2], false, step[4] || ""); $("b").hidden = !step[2];
+  $("m").innerHTML = (Number(k) ? `<small>準備 ${k} / 6</small>` : "") + step[1];
+};
+const note = () => { $("m").textContent = $("t").value ? `「おやすみ」を押すと、${hm(nextAt($("t").value) + SOUND * MIN)}の音のアラームも入る。` + (Number(box.streak) > 1 ? `いま${box.streak}回続けて起きている。` : "") : "起きる時刻を決める。"; };
+const home = () => { reset("home", "home"); $("t").value = box.time || "07:00"; say("何時に起きる？", "", "おやすみ", false, "番号を出す"); note(); };
+const night = () => { reset("night", "night"); say("おやすみ", `時計も${hm(wake())}にセットし、アプリを開いたまま寝る。iPhoneはリビングへ。${hm(wake() + SOUND * MIN)}に音が鳴る。`, "番号を出す", false, "時刻を変える"); };
+// 起きる時刻から60分たっても番号を出していなければ、続けて起きた回数を0に戻す。
+const route = () => {
+  $("b").hidden = false;
+  if (!box.ready && (inApp || "ontouchstart" in self)) return draw2();
+  if (wake() && Date.now() > wake() + LATE * MIN) { if (box.won !== box.wake) box.streak = 0; box.removeItem("wake"); }
+  if (!wake()) home(); else if (Date.now() < wake()) night(); else idle();
+};
+const sleep = () => {
+  if (!$("t").value) return $("t").focus();
+  box.time = $("t").value; box.wake = nextAt(box.time);
+  night(); run(hm(wake() + SOUND * MIN, true));
+};
+// 時計を止めた後に、最後に会った仲間の豆知識を開く。音のアラームを消すのは、画面を描いてから。
+const finish = () => {
+  const on = wake(), id = shown; box.removeItem("wake");
+  reset("after", "after"); shown = id; paint();
+  say(Number(box.streak) > 1 && on ? `${box.streak}回続けて起きた` : petName(id), "", "とじる", false);
+  $("m").innerHTML = `<b>${FACTS[id][0]}</b><small>出典：${FACTS[id][1]}</small>`;
+  burst(60, 12);
+  if (on) setTimeout(run, 60, "off");
+};
+
+// 決まっていない回数で起きる変化。言葉は出さない。
+const LUCK = [
+  () => burst(110, 0, true),
+  () => { const t = 2 + Math.floor(Math.random() * 3); pal = pal.map((_, i) => pal[(i + t) % 6]); shapes = mixUp([...SHAPES.keys()]).slice(0, 3); burst(40, 12); },
+  () => { $("rays").className = "k" + (Number($("rays").className[1]) + 1 + Math.floor(Math.random() * 3)) % 4; burst(60, 14); },
+];
+const win = () => {
+  if (morning() && box.won !== box.wake) { box.won = box.wake; box.streak = Number(box.streak || 0) + 1; }
+  shown = egg; keep(egg);
+  mode = "done"; until = Date.now() + KEEP; document.body.className = "go done" + (petRank(shown) === 3 ? " rare" : ""); code();
+  say(full ? "図鑑コンプリート" : `おはよう、${petName(shown)}`, "時計に入れる。上下で数字、STARTで次の桁。" + (wake() ? "止まったら下を押すと、音のアラームも消え、豆知識が開く。" : ""), wake() ? "時計が止まった" : "おわる", false);
+  paint();
+  if (!calm) $("pet").animate([{ transform: "scale(.2) rotate(-40deg)" }, { transform: "scale(1.35) rotate(8deg)", offset: .5 }, { transform: "none" }], { duration: 620, easing: "ease-out" });
+  burst(120, 17);
+  for (const t of [250, 600, 1000, 1500]) setTimeout(() => burst(70, 15, full || petRank(shown ?? egg) === 3), t);
+};
+const add = t => {
+  count++;
+  combo = t - comboAt < 900 ? combo + 1 : 1; comboAt = t;
+  if (count >= GOAL) return win();
+  if (mode === "try" && count >= TRY) { burst(120, 17); return goStep(4); }
+  const hot = Math.min(1, combo / 40);
+  if (lucky.has(count)) any(LUCK)();
+  paint();
+  burst(6 + Math.floor(Math.random() * 10 + hot * 16), 6 + Math.random() * 4 + hot * 6);
+  if (calm) return;
+  $("pet").animate(any(MOVES)(Math.random() < .5 ? 1 : -1), { duration: 380, easing: "cubic-bezier(.2,1.7,.4,1)" });
+  $("n").animate([{ transform: `scale(${1.18 + hot * .25})` }, { transform: "none" }], { duration: 260, easing: "ease-out" });
+};
+const go = m => { reset(m, "go"); egg = draw(); full = false; lucky = new Set(mixUp([...Array(44).keys()].map(i => i + 4)).slice(0, 5)); };
+const tapMode = () => { go("tap"); say(any(START), "動きを読めないので、振る代わりにボタンを50回押す。", "押す", false); };
 addEventListener("devicemotion", e => {
   let a = e.acceleration;
   if (a?.x == null) {
@@ -143,19 +292,48 @@ addEventListener("devicemotion", e => {
     a = { x: v.x - old[0], y: v.y - old[1], z: v.z - old[2] };
   }
   seen = true;
-  if (mode === "shake" && feel(a.x, a.y, a.z, e.timeStamp)) add();
+  if (mode !== "shake" && mode !== "try") return;
+  const now = e.timeStamp;
+  if (feel(a.x, a.y, a.z, now)) { hitAt = now; weakAt = 0; $("m").textContent = mode === "try" ? "その強さ。" : GO; add(now); }
+  else if (Math.hypot(a.x, a.y, a.z) > SOFT && now - hitAt > 900) { weakAt ||= now; if (now - weakAt > 500) $("m").textContent = "もっと強く。弱い振りは数えない。"; }
 });
-const start = async () => {
+const start = async kind => {
   mode = "ask";
   let ok = true;
   try { if (self.DeviceMotionEvent?.requestPermission) ok = await DeviceMotionEvent.requestPermission() === "granted"; } catch { ok = false; }
+  if (kind === "try" && (!ok || !self.DeviceMotionEvent)) { draw2(); $("m").innerHTML = "動きを使う許可が出ていない。<br>アプリを一度閉じて開き直し、もう一度押して「許可」を選ぶ。"; $("b2").textContent = "このまま進む"; step = [, , , step[3], , () => goStep(4)]; return; }
   if (!ok || !self.DeviceMotionEvent) return tapMode();
-  mode = "shake"; seen = false; document.body.className = "go";
-  say(WORDS[0], "大きく振る。行って戻って1回と数える。", "そのまま振る", true);
+  go(kind); seen = false; hitAt = weakAt = 0;
+  say(any(START), GO, "そのまま振る", true);
   navigator.wakeLock?.request("screen").then(l => lock = l).catch(() => {});
   setTimeout(() => { if (mode === "shake" && !seen) tapMode(); }, 2500);
+  if (kind === "try") $("m").textContent = "腕ごと強く振る。行って戻って1回と数える。";
 };
-$("b").addEventListener("click", () => { if (mode === "idle") start(); else if (mode === "tap") add(); });
-setInterval(() => { if (mode !== "done") return; if (Date.now() < until) code(); else idle(); }, 1000);
-idle();
+
+// 図鑑の画面
+const tell = id => { $("bi").innerHTML = dex[id] ? `<b>${petName(id)} ${"★".repeat(petRank(id))}</b><small>${dex[id][0]}回会った。はじめては${dex[id][1]}。</small><p>${FACTS[id][0]}</p><small>出典：${FACTS[id][1]}</small>` : `まだ会っていない ${"★".repeat(petRank(id))}`; };
+const open = () => {
+  $("bh").textContent = box.complete ? `コンプリート ${box.complete}` : `図鑑 ${met()} / ${TOTAL}`;
+  $("bb").style.setProperty("--w", met() / TOTAL * 100 + "%");
+  $("bi").textContent = met() ? "押すと、名前と豆知識が出る。横一列がそろうと金色になる。" : "強く振ると卵がかえり、ここに仲間が増える。";
+  $("bl").innerHTML = KIN.map((_, s) => { const row = LOOKS.map((_, v) => s * 5 + v); return `<li class="${row.every(i => dex[i]) ? "all" : ""}">${row.map(i => `<button data-i="${i}" class="${dex[i] ? "" : "no"}" aria-label="${dex[i] ? petName(i) : "まだ会っていない"}">${petSvg(i)}</button>`).join("")}</li>`; }).join("");
+  $("book").showModal(); $("book").scrollTop = 0;
+};
+$("dex").addEventListener("click", open);
+$("bx").addEventListener("click", () => $("book").close());
+$("bl").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  $("bl").querySelector("[aria-pressed=true]")?.removeAttribute("aria-pressed"); b.setAttribute("aria-pressed", "true"); tell(Number(b.dataset.i));
+});
+
+const main = { setup: () => step[3](), home: sleep, night: idle, idle: () => start("shake"), tap: () => add(performance.now()), done: finish, after: route };
+const sub = { setup: () => step[5]?.(), home: idle, night: () => { box.removeItem("wake"); home(); }, idle: route };
+$("b").addEventListener("click", () => main[mode]?.());
+$("b2").addEventListener("click", () => sub[mode]?.());
+$("t").addEventListener("input", note);
+const tick = () => { if (mode === "done") { if (Date.now() < until) code(); else route(); } else if (mode === "night" && Date.now() >= wake()) route(); };
+setInterval(tick, 1000); document.addEventListener("visibilitychange", tick);
+navigator.serviceWorker?.register("sw.js").catch(() => {});
+navigator.storage?.persist?.().catch(() => {});
+route();
 }</script></body></html>
