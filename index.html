@@ -35,6 +35,10 @@ body.after #m,body.setup #m{padding:14px 18px;border-radius:28px;background:#fff
 body.setup #m ol{margin:0;padding-left:1.4em;display:grid;gap:8px}body.setup #m small{display:block;margin:0}
 body.setup #pet{width:min(40vw,17svh)}
 [hidden]{display:none!important}
+.two{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:0 16px;margin-bottom:6px;text-align:left}
+.two b{font:900 32px/1.25 var(--round);font-variant-numeric:tabular-nums;text-align:right}
+body.night #pet{width:min(50vw,22svh)}
+body.night .two{gap:2px 18px;font-size:18px}body.night .two b{font-size:clamp(40px,14vw,60px);line-height:1.15}body.night .two b:first-of-type{color:#ffd93b}
 body.after #m b{display:block;font-size:20px;line-height:1.55}
 body.after #m small{display:block;margin-top:6px;font-size:13px}
 @keyframes nap{50%{transform:scale(1.04,.97)}}
@@ -56,7 +60,7 @@ button:focus-visible,#t:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #b:disabled{background:#ffffffa6;color:var(--ink)}
 #b2{min-height:44px;padding:0 20px;border:0;background:none;color:inherit;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:5px}
 #b2:empty{visibility:hidden}
-body:not(.home) #t,body.home output,body.after output,body.setup output,body.setup #dex,body.go:not(.done) #dex,body:not(.go) #combo,body.done #combo{display:none}
+body:not(.home) #t,body.home output,body.night output,body.after output,body.setup output,body.setup #dex,body.go:not(.done) #dex,body:not(.go) #combo,body.done #combo{display:none}
 body.night{color:#fff}
 body.night #rays#rays::before{background:radial-gradient(#fff 1.5px,#0000 2px) 0 0/74px 74px,radial-gradient(#ffd93b 1px,#0000 2px) 31px 43px/118px 118px;opacity:.7}
 body.night #b{background:#ffd93b;color:var(--ink)}
@@ -213,7 +217,7 @@ const STEPS = {
   4: ["時計の電源を切れなくする", "時計で UP を長押しし、Appearance、Controls の順に開く。<br>Power Off を選び、Remove を押す。", "できた", () => goStep(5), "あとでやる", () => goStep(5)],
   5: ["手のひらで覆ってみる", "時計で「起床ロック」を開き、手のひらで画面を覆う。<br>寝ている間に覆っても、アプリが閉じないかを見る。", "アプリが残った", () => goStep(6), "時計の画面に戻った", () => goStep("touch")],
   touch: ["寝ている間のタッチを切る", "時計で UP を長押しし、System、Sleep Mode、Touch の順に開いて切る。<br>睡眠モードの間は、番号をボタンで入れる。UP と DOWN で数字、START で次の桁へ進む。", "できた", () => goStep(6), "あとでやる", () => goStep(6)],
-  6: ["通しで試す", "3分後に起きるつもりで、一度やってみる。<br>押した後、時計の「起床ロック」も同じ時刻に合わせる。<br>震えたら、このアプリで番号を出して止める。", "3分後で試す", () => { box.ready = 1; box.wake = Math.ceil(Date.now() / MIN) * MIN + 3 * MIN; night(); run(hm(wake() + SOUND * MIN, true)); }, "今夜から使う", () => { box.ready = 1; route(); }],
+  6: ["通しで試す", "3分後に起きるつもりで、一度やってみる。<br>押した後に出る「時計が震える」の時刻を、時計の「起床ロック」に入れる。<br>5分後に音が鳴る。<br>震えたら、このアプリで番号を出して止める。", "3分後で試す", () => { box.ready = 1; box.wake = Math.ceil(Date.now() / MIN) * MIN + 3 * MIN; night(); run(hm(wake() + SOUND * MIN, true)); }, "今夜から使う", () => { box.ready = 1; route(); }],
 };
 let step = null;
 const draw2 = () => {
@@ -221,9 +225,11 @@ const draw2 = () => {
   reset("setup", "setup"); say(step[0], "", step[2], false, step[4] || ""); $("b").hidden = !step[2];
   $("m").innerHTML = (Number(k) ? `<small>準備 ${k} / 6</small>` : "") + step[1];
 };
-const note = () => { $("m").textContent = $("t").value ? `「おやすみ」を押すと、${hm(nextAt($("t").value) + SOUND * MIN)}の音のアラームも入る。` + (Number(box.streak) > 1 ? `いま${box.streak}回続けて起きている。` : "") : "起きる時刻を決める。"; };
+// 時計に入れる時刻と音の時刻を並べて出す。音の時刻だけを見せると、それを時計に入れて同時に鳴る（2026-12-28）。
+const two = ms => `<span class="two"><span>時計が震える</span><b>${hm(ms)}</b><span>iPhoneが鳴る</span><b>${hm(ms + SOUND * MIN)}</b></span>`;
+const note = () => { $("m").innerHTML = $("t").value ? two(nextAt($("t").value)) + (Number(box.streak) > 1 ? `いま${box.streak}回続けて起きている。` : "") : "起きる時刻を決める。"; };
 const home = () => { reset("home", "home"); $("t").value = box.time || "07:00"; say("何時に起きる？", "", "おやすみ", false, "番号を出す"); note(); };
-const night = () => { reset("night", "night"); say("おやすみ", `時計も${hm(wake())}にセットし、アプリを開いたまま寝る。iPhoneはリビングへ。${hm(wake() + SOUND * MIN)}に音が鳴る。`, "番号を出す", false, "時刻を変える"); };
+const night = () => { reset("night", "night"); say("おやすみ", "", "番号を出す", false, "時刻を変える"); $("m").innerHTML = two(wake()) + "時計のアプリは開いたまま、iPhoneはリビングへ。iPhoneのほかのアラームはオフにする。"; };
 // 起きる時刻から60分たっても番号を出していなければ、続けて起きた回数を0に戻す。
 const route = () => {
   $("b").hidden = false;
