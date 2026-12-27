@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>起床ロックの番号</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-title" content="起床ロック">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:1fr auto;background:#ffb347;color:#2a1204;font:17px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+main{display:grid;align-content:center;justify-items:center;gap:20px;padding:28px 20px;text-align:center}
+h1{margin:0;font-size:32px;line-height:1.15}
+p{margin:0;max-width:22em;min-height:4.8em}
+#sun{--p:0%;width:min(78vw,340px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#fff 89%,#0000 90%),conic-gradient(#d9480f var(--p),#ffd08a 0)}
+output{font:800 clamp(80px,25vw,112px)/1 "Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+footer{background:#d9480f;padding:28px 20px;display:grid;justify-items:center}
+button{width:min(100%,420px);min-height:96px;border:0;border-radius:48px;background:#fff;color:#2a1204;font-family:inherit;font-size:24px;font-weight:700;touch-action:manipulation;-webkit-touch-callout:none}
+button:disabled{background:#0000;color:#fff}
+button:focus-visible{outline:4px solid #2a1204;outline-offset:4px}
+</style></head><body>
+<main><h1 id="h">iPhone を50回振る</h1><div id="sun"><output id="n">50</output></div><p id="m">ボタンを押し、確認が出たら「許可」を選ぶ。50回振ると、時計に入れる番号が出る。</p></main>
+<footer><button id="b">振り始める</button></footer>
+<script>{
+// 計算は source/Code.mc と同じ。片方を変えたら両方を変え、phone/test.mjs を通す。
+const SECRET = 1640400876;
+const STEP = 300, MOD = 2147483647;
+function forBucket(secret, bucket) {
+  let x = (secret + bucket * 7919) % MOD;
+  for (let i = 0; i < 6; i++) x = (x * 48271 + 12345 + i) % MOD;
+  return x % 10000;
+}
+// 往復で1回と数える。HIT は1回と認める強さ（重力を除いた加速度、m/s2）。
+const GOAL = 50, HIT = 12, KEEP = 300000;
+let ref = null, armed = false, last = 0;
+function feel(x, y, z, t) {
+  const g = Math.hypot(x, y, z), d = ref ? x * ref[0] + y * ref[1] + z * ref[2] : 0;
+  if (ref && !armed && d < -HIT / 2) { armed = true; last = t; }
+  if (g < HIT) return false;
+  if (!ref || (t - last > 700 && Math.abs(d) < g / 2)) { ref = [x / g, y / g, z / g]; armed = false; last = t; return false; }
+  if (!armed || d < HIT) return false;
+  armed = false; last = t;
+  return true;
+}
+const $ = i => document.getElementById(i);
+let mode = "idle", count = 0, until = 0, seen = false, lock = null;
+const say = (h, m, b, off) => { $("h").textContent = h; $("m").textContent = m; $("b").textContent = b; $("b").disabled = off; };
+const meter = () => { $("n").textContent = GOAL - count; $("sun").style.setProperty("--p", count / GOAL * 100 + "%"); };
+const code = () => { $("n").textContent = String(forBucket(SECRET, Math.floor(Date.now() / 1000 / STEP))).padStart(4, "0"); };
+const idle = () => {
+  mode = "idle"; count = 0; ref = null; armed = false; seen = false; meter();
+  say("iPhone を50回振る", "ボタンを押し、確認が出たら「許可」を選ぶ。50回振ると、時計に入れる番号が出る。", "振り始める", false);
+  lock?.release().catch(() => {}); lock = null;
+};
+const add = () => {
+  count++; meter();
+  if (count < GOAL) return;
+  mode = "done"; until = Date.now() + KEEP; code();
+  say("起きる時間", "時計に入れる。上下のボタンで数字を変え、STARTで次の桁へ進む。止まったら、このiPhoneのアラームもオフにする。", "番号は5分で消える", true);
+};
+const tapMode = () => { mode = "tap"; say("ボタンを50回押す", "動きを読めないので、振る代わりにボタンを50回押す。", "押す", false); };
+const old = [0, 0, 0];
+addEventListener("devicemotion", e => {
+  let a = e.acceleration;
+  if (a?.x == null) {
+    const v = e.accelerationIncludingGravity;
+    if (v?.x == null) return;
+    [v.x, v.y, v.z].forEach((n, i) => old[i] += (n - old[i]) * .05);
+    a = { x: v.x - old[0], y: v.y - old[1], z: v.z - old[2] };
+  }
+  seen = true;
+  if (mode === "shake" && feel(a.x, a.y, a.z, e.timeStamp)) add();
+});
+const start = async () => {
+  mode = "ask";
+  let ok = true;
+  try { if (self.DeviceMotionEvent?.requestPermission) ok = await DeviceMotionEvent.requestPermission() === "granted"; } catch { ok = false; }
+  if (!ok || !self.DeviceMotionEvent) return tapMode();
+  mode = "shake"; seen = false;
+  say("振る", "大きく振る。行って戻って1回と数える。", "振っている間は押さなくてよい", true);
+  navigator.wakeLock?.request("screen").then(l => lock = l).catch(() => {});
+  setTimeout(() => { if (mode === "shake" && !seen) tapMode(); }, 2500);
+};
+$("b").addEventListener("click", () => { if (mode === "idle") start(); else if (mode === "tap") add(); });
+setInterval(() => { if (mode !== "done") return; if (Date.now() < until) code(); else idle(); }, 1000);
+}</script></body></html>
