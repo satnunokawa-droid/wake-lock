@@ -115,15 +115,8 @@ const read = (k, d) => { try { return JSON.parse(box[k]) ?? d; } catch { return 
 let dex = read("dex", {}), full = false;
 const met = () => Object.keys(dex).length;
 const today = () => { const d = new Date(); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
-// 卵から出る一匹。まだ会っていない中から選び、100種類がそろった後は全部から選ぶ。珍しさの割合は70、25、5。
-const ODDS = [0, 70, 25, 5];
-const draw = () => {
-  const left = [...Array(TOTAL).keys()].filter(i => !dex[i]), pool = left.length ? left : [...Array(TOTAL).keys()];
-  const ranks = [1, 2, 3].filter(r => pool.some(i => petRank(i) === r));
-  let roll = Math.random() * ranks.reduce((s, r) => s + ODDS[r], 0), rank = ranks[0];
-  for (const r of ranks) { rank = r; if ((roll -= ODDS[r]) < 0) break; }
-  return any(pool.filter(i => petRank(i) === rank));
-};
+// 卵から出る一匹。100種類から同じ確率で選ぶ。前に会った仲間も出る（2026-12-27、本人の指定）。
+const draw = () => Math.floor(Math.random() * TOTAL);
 const keep = id => {
   const isNew = !dex[id];
   dex[id] = [(dex[id]?.[0] || 0) + 1, dex[id]?.[1] || today()]; box.dex = JSON.stringify(dex);
@@ -218,7 +211,8 @@ const STEPS = {
   fix: ["ショートカットを足す", "下を押すと Safari が開く。<br>ダウンロードしたファイルを開き、「ショートカットを追加」を選ぶ。<br>終わったら、このアプリに戻る。", "Safari で開く", () => { location.href = "x-safari-" + new URL(FILE, location.href).href; }, "足した。もう一度試す", () => goStep(1)],
   3: ["強く5回振ってみる", "下を押し、確認が出たら「許可」を選ぶ。<br>腕ごと強く振ると、数字が減る。", "振ってみる", () => start("try")],
   4: ["時計の電源を切れなくする", "時計で UP を長押しし、Appearance、Controls の順に開く。<br>Power Off を選び、Remove を押す。", "できた", () => goStep(5), "あとでやる", () => goStep(5)],
-  5: ["寝ている間のタッチを切る", "時計で UP を長押しし、System、Sleep Mode、Touch の順に開いて切る。<br>手のひらで画面を覆っても、アプリが閉じないようにするため。", "できた", () => goStep(6), "あとでやる", () => goStep(6)],
+  5: ["手のひらで覆ってみる", "時計で「起床ロック」を開き、手のひらで画面を覆う。<br>寝ている間に覆っても、アプリが閉じないかを見る。", "アプリが残った", () => goStep(6), "時計の画面に戻った", () => goStep("touch")],
+  touch: ["寝ている間のタッチを切る", "時計で UP を長押しし、System、Sleep Mode、Touch の順に開いて切る。<br>睡眠モードの間は、番号をボタンで入れる。UP と DOWN で数字、START で次の桁へ進む。", "できた", () => goStep(6), "あとでやる", () => goStep(6)],
   6: ["通しで試す", "3分後に起きるつもりで、一度やってみる。<br>押した後、時計の「起床ロック」も同じ時刻に合わせる。<br>震えたら、このアプリで番号を出して止める。", "3分後で試す", () => { box.ready = 1; box.wake = Math.ceil(Date.now() / MIN) * MIN + 3 * MIN; night(); run(hm(wake() + SOUND * MIN, true)); }, "今夜から使う", () => { box.ready = 1; route(); }],
 };
 let step = null;
@@ -260,9 +254,9 @@ const LUCK = [
 ];
 const win = () => {
   if (morning() && box.won !== box.wake) { box.won = box.wake; box.streak = Number(box.streak || 0) + 1; }
-  shown = egg; keep(egg);
+  const again = dex[egg]; shown = egg; keep(egg);
   mode = "done"; until = Date.now() + KEEP; document.body.className = "go done" + (petRank(shown) === 3 ? " rare" : ""); code();
-  say(full ? "図鑑コンプリート" : `おはよう、${petName(shown)}`, "時計に入れる。上下で数字、STARTで次の桁。" + (wake() ? "止まったら下を押すと、音のアラームも消え、豆知識が開く。" : ""), wake() ? "時計が止まった" : "おわる", false);
+  say(full ? "図鑑コンプリート" : `${again ? "また会えたね" : "おはよう"}、${petName(shown)}`, "時計の数字を上下に回して合わせ、「決定」を押す。" + (wake() ? "止まったら下を押すと、音のアラームも消え、豆知識が開く。" : ""), wake() ? "時計が止まった" : "おわる", false);
   paint();
   if (!calm) $("pet").animate([{ transform: "scale(.2) rotate(-40deg)" }, { transform: "scale(1.35) rotate(8deg)", offset: .5 }, { transform: "none" }], { duration: 620, easing: "ease-out" });
   burst(120, 17);
