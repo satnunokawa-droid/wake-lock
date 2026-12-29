@@ -169,7 +169,7 @@ const MOVES = [
   k => [{ transform: "none" }, { transform: `rotate(${k * 360}deg)` }],
 ];
 // 音のアラームは起きる時刻の5分後。LATE は、起きる時刻から何分まで朝の画面を出すか（時計の振動の上限と同じ60分）。
-const SOUND = 5, LATE = 60, MIN = 60000, SHORTCUT = "おやすみアラーム";
+const SOUND = 5, LATE = 60, MIN = 60000, SHORTCUT = "おやすみアラーム", SC = "2"; // SC はショートカットの版。上げると、入れ替えの案内が一度だけ出る
 const wake = () => Number(box.wake) || 0;
 const hm = (ms, pad) => { const d = new Date(ms), h = String(d.getHours()); return (pad ? h.padStart(2, "0") : h) + ":" + String(d.getMinutes()).padStart(2, "0"); };
 const nextAt = v => { const [h, m] = v.split(":").map(Number), d = new Date(); d.setHours(h, m, 0, 0); if (d <= Date.now()) d.setDate(d.getDate() + 1); return d.getTime(); };
@@ -204,7 +204,9 @@ const reset = (m, cls = "") => {
 const morning = () => wake() && Date.now() >= wake();
 const idle = () => { reset("idle"); say("卵を起こす", "下を押し、確認が出たら「許可」を選ぶ。強く50回振ると、卵がかえって番号が出る。", "振り始める", false, morning() ? "" : "戻る"); };
 // はじめの準備。Safari では「ホーム画面に置く」だけ、アイコンから開いた後は一画面に一つずつ進む。
-const FILE = encodeURIComponent(SHORTCUT) + ".shortcut";
+const FILE = encodeURIComponent(SHORTCUT) + ".shortcut?v=" + SC;
+const safari = () => { location.href = "x-safari-" + new URL(FILE, location.href).href; };
+const ready = () => { box.ready = 1; box.sc = SC; };
 const SHARE = `<svg viewBox="0 0 24 24" width="22" height="22" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="共有"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5.5v10.5h13V10H16"/></svg>`;
 const inApp = navigator.standalone || matchMedia("(display-mode:standalone)").matches;
 const goStep = n => { box.step = n; route(); };
@@ -212,16 +214,17 @@ const STEPS = {
   safari: ["ホーム画面に置く", `<ol><li>前に置いた「起床ロック」のアイコンがあれば消す。</li><li>Safari の共有ボタン ${SHARE} を押し、「ホーム画面に追加」を選ぶ。</li><li>できたアイコンから開く。続きはそこに出る。</li></ol>`, "", null, "アラームのショートカットを足す", () => { location.href = FILE; }],
   1: ["音のアラームを試す", "下を押すと「ショートカット」が動き、アラームが一つ入る。<br>確認が出たら、許可を選ぶ。<br>終わったら、このアプリに戻る。", "試す", () => { box.step = 2; draw2(); run(hm(Date.now() + 23 * 60 * MIN, true)); }],
   2: ["アラームは入った？", "iPhone の「時計」アプリを開き、アラームの中に「起床ロック」があるかを見る。", "あった", () => { goStep(3); run("off"); }, "無かった", () => goStep("fix")],
-  fix: ["ショートカットを足す", "下を押すと Safari が開く。<br>ダウンロードしたファイルを開き、「ショートカットを追加」を選ぶ。<br>終わったら、このアプリに戻る。", "Safari で開く", () => { location.href = "x-safari-" + new URL(FILE, location.href).href; }, "足した。もう一度試す", () => goStep(1)],
+  fix: ["ショートカットを足す", "下を押すと Safari が開く。<br>ダウンロードしたファイルを開き、「ショートカットを追加」を選ぶ。<br>終わったら、このアプリに戻る。", "Safari で開く", safari, "足した。もう一度試す", () => goStep(1)],
+  swap: ["ショートカットを入れ替える", "起きる時刻と同じ時刻の別のアラームを、オフにする版になった。<br>下を押すと Safari が開く。ダウンロードしたファイルを開いて追加する。<br>同じ名前があると聞かれたら、置き換える。<br>終わったら、このアプリに戻る。", "Safari で開く", safari, "入れ替えた", () => { box.sc = SC; route(); }],
   3: ["強く5回振ってみる", "下を押し、確認が出たら「許可」を選ぶ。<br>腕ごと強く振ると、数字が減る。", "振ってみる", () => start("try")],
   4: ["時計の電源を切れなくする", "時計で UP を長押しし、Appearance、Controls の順に開く。<br>Power Off を選び、Remove を押す。", "できた", () => goStep(5), "あとでやる", () => goStep(5)],
   5: ["手のひらで覆ってみる", "時計で「起床ロック」を開き、手のひらで画面を覆う。<br>寝ている間に覆っても、アプリが閉じないかを見る。", "アプリが残った", () => goStep(6), "時計の画面に戻った", () => goStep("touch")],
   touch: ["寝ている間のタッチを切る", "時計で UP を長押しし、System、Sleep Mode、Touch の順に開いて切る。<br>睡眠モードの間は、番号をボタンで入れる。UP と DOWN で数字、START で次の桁へ進む。", "できた", () => goStep(6), "あとでやる", () => goStep(6)],
-  6: ["通しで試す", "3分後に起きるつもりで、一度やってみる。<br>押した後に出る「時計が震える」の時刻を、時計の「起床ロック」に入れる。<br>5分後に音が鳴る。<br>震えたら、このアプリで番号を出して止める。", "3分後で試す", () => { box.ready = 1; box.wake = Math.ceil(Date.now() / MIN) * MIN + 3 * MIN; night(); run(hm(wake() + SOUND * MIN, true)); }, "今夜から使う", () => { box.ready = 1; route(); }],
+  6: ["通しで試す", "3分後に起きるつもりで、一度やってみる。<br>押した後に出る「時計が震える」の時刻を、時計の「起床ロック」に入れる。<br>5分後に音が鳴る。<br>震えたら、このアプリで番号を出して止める。", "3分後で試す", () => { ready(); box.wake = Math.ceil(Date.now() / MIN) * MIN + 3 * MIN; night(); run(hm(wake() + SOUND * MIN, true)); }, "今夜から使う", () => { ready(); route(); }],
 };
 let step = null;
-const draw2 = () => {
-  const k = inApp ? box.step || 1 : "safari"; step = STEPS[k] || STEPS[1];
+const draw2 = (k = inApp ? box.step || 1 : "safari") => {
+  step = STEPS[k] || STEPS[1];
   reset("setup", "setup"); say(step[0], "", step[2], false, step[4] || ""); $("b").hidden = !step[2];
   $("m").innerHTML = (Number(k) ? `<small>準備 ${k} / 6</small>` : "") + step[1];
 };
@@ -235,6 +238,7 @@ const route = () => {
   $("b").hidden = false;
   if (!box.ready && (inApp || "ontouchstart" in self)) return draw2();
   if (wake() && Date.now() > wake() + LATE * MIN) { if (box.won !== box.wake) box.streak = 0; box.removeItem("wake"); }
+  if (!wake() && inApp && box.sc !== SC) return draw2("swap");
   if (!wake()) home(); else if (Date.now() < wake()) night(); else idle();
 };
 const sleep = () => {

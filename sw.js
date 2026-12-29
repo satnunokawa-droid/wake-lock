@@ -4,7 +4,7 @@ self.addEventListener("install", e => e.waitUntil(caches.open(KEEP).then(c => c.
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 // 2秒待っても届かなければ、手元の物を出す。
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET" || !e.request.url.startsWith(self.registration.scope) || e.request.url.endsWith(".shortcut")) return;
+  if (e.request.method !== "GET" || !e.request.url.startsWith(self.registration.scope) || new URL(e.request.url).pathname.endsWith(".shortcut")) return;
   e.respondWith((async () => {
     const c = await caches.open(KEEP), old = await c.match(e.request, { ignoreSearch: true });
     const net = fetch(e.request, { cache: "no-cache" }).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
